@@ -1,259 +1,346 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ko">
-    <head>
-        <meta charset="UTF-8" />
-        <title>교울 썸네일 생성기(테스트용)</title>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link
-            href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap"
-            rel="stylesheet"
-        />
-        <style>
-            body {
-                background-color: #000;
-                color: #fff;
-                font-family: "Inter", sans-serif;
-                text-align: center;
-                margin: 0;
-                padding: 10px;
-            }
+<head>
 
-            .controls {
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                gap: 15px;
-                margin-bottom: 20px;
-                background: #111;
-                padding: 20px;
-                border-radius: 10px;
-                border: 1px solid #333;
-            }
 
-            .row {
-                display: flex;
-                align-items: center;
-                gap: 10px;
-                flex-wrap: wrap;
-                justify-content: center;
-            }
+  <meta charset="UTF-8" />
+  <title>교울 썸네일 생성기</title>
+  <link rel=" shortcut icon " href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon.ico">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <!--폰트-->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-            canvas {
-                border: 1px solid #444;
-                max-width: 100%;
-                height: auto;
-                box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
-            }
+  <style>
 
-            input[type="text"] {
-                padding: 10px;
-                font-size: 16px;
-                height: 30px;
-                width: 200px;
-                background: #000;
-                border: 2px solid #444;
-                border-radius: 5px;
-                color: #fff;
-            }
+  * {
+    box-sizing: border-box;
+  }
 
-            input[type="range"] {
-                width: 200px;
-                cursor: pointer;
-            }
+  body {
+    background-color: #000;
+    color: #fff;
+    font-family: "Inter", sans-serif;
+    margin: 0;
+    padding: 32px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
 
-            input[type="color"] {
-                width: 40px;
-                height: 40px;
-                border: 2px solid #444;
-                border-radius: 5px;
-                background: none;
-                cursor: pointer;
-                padding: 0;
-            }
+  /* 제목 */
+  h1 {
+    font-size: 2.6rem;
+    font-weight: 800;
+    margin-bottom: 24px;
+    text-align: center;
+  }
 
-            button {
-                padding: 0 20px;
-                font-size: 16px;
-                height: 54px;
-                background-color: #fff;
-                color: #000;
-                border: none;
-                border-radius: 5px;
-                font-weight: bold;
-                cursor: pointer;
-                transition: 0.2s;
-            }
+  /* 캔버스 */
+  canvas {
+    width: 100%;
+    max-width: 700px;
+    height: auto;
+    border-radius: 14px;
+    margin-bottom: 28px;
+    border: 1px solid #222;
+  }
 
-            button:hover {
-                background-color: #ccc;
-            }
+  /* 컨트롤 카드 */
+  .date,
+  .color-picker > div {
+    width: 100%;
+    max-width: 700px;
+    background: #111;
+    padding: 18px;
+    border-radius: 14px;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
 
-            label {
-                font-size: 12px;
-                color: #888;
-                margin-bottom: -5px;
-            }
+  /* 카드 사이 간격 */
+  .color-picker {
+    width: 100%;
+    max-width: 700px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-top: 18px;
+  }
 
-            .color-group {
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                gap: 5px;
-            }
-        </style>
-    </head>
-    <body>
-        <h1>교울 썸네일 생성기</h1>
+  /* 입력 공통 */
+  input,
+  button {
+    font-family: inherit;
+    border-radius: 10px;
+    border: 1px solid #333;
+    background: #000;
+    color: #fff;
+    transition: 0.2s ease;
+  }
 
-        <div class="controls">
-            <div class="row">
-                <input type="text" id="textInput" placeholder="YYYY.MM.DD." />
-                <button onclick="downloadImage()">다운로드</button>
-            </div>
+  /* 터치 영역 확대 */
+  button,
+  [type="text"] {
+    height: 52px;
+    padding: 0 18px;
+    font-size: 1rem;
+  }
 
-            <div class="row">
-                <div class="color-group">
-                    <label for="useShadow">그림자 효과</label>
-                    <input type="checkbox" id="useShadow" checked />
-                </div>
-                <div style="width: 20px"></div>
-                <div class="color-group">
-                    <label>배경</label>
-                    <input type="color" id="bgselect" value="#000000" />
-                </div>
-                <div style="width: 20px"></div>
-                <div class="color-group">
-                    <label>색상 1 (왼쪽)</label>
-                    <input type="color" id="color1" value="#FF0000" />
-                </div>
-                <div class="color-group">
-                    <label>경계 조절</label>
-                    <input
-                        type="range"
-                        id="splitRatio"
-                        min="0"
-                        max="100"
-                        value="50"
-                    />
-                </div>
-                <div class="color-group">
-                    <label>색상 2 (오른쪽)</label>
-                    <input type="color" id="color2" value="#FFFFFF" />
-                </div>
-            </div>
-        </div>
+  /* 버튼 */
+  button {
+    cursor: pointer;
+    font-weight: 600;
+  }
 
-        <canvas id="textCanvas" width="1280" height="720"></canvas>
+  button:active {
+    transform: scale(0.97);
+  }
 
-        <script>
-            const canvas = document.getElementById("textCanvas");
-            const ctx = canvas.getContext("2d");
+  /* 텍스트 입력 */
+  [type="text"] {
+    flex: 1;
+    min-width: 100px;
+  }
 
-            window.onload = async () => {
-                drawText();
-                // 1. 내일 날짜 자동 설정
-                const today = new Date();
-                today.setDate(today.getDate() + 1);
-                const yyyy = today.getFullYear();
-                const mm = String(today.getMonth() + 1).padStart(2, "0");
-                const dd = String(today.getDate()).padStart(2, "0");
-                document.getElementById("textInput").value =
-                    `${yyyy}.${mm}.${dd}.`;
+  /* 컬러 */
+  [type="color"] {
+    width: 44px;
+    height: 44px;
+    padding: 4px;
+    border: none;
+  }
 
-                // 2. 폰트 로딩 대기
-                await document.fonts.ready;
+  /* 체크박스 */
+  [type="checkbox"] {
+    width: 22px;
+    height: 22px;
+  }
 
-                // 3. 초기 그리기
-                drawText();
+  /* 슬라이더 */
+  [type="range"] {
+    flex: 1;
+    min-width: 100px;
+  }
 
-                // 4. 모든 입력창에 실시간 반영 이벤트 연결
-                const inputs = [
-                    "textInput",
-                    "bgselect",
-                    "color1",
-                    "color2",
-                    "splitRatio",
-                    "useShadow",
-                ];
-                inputs.forEach((id) => {
-                    document
-                        .getElementById(id)
-                        .addEventListener("input", drawText);
-                });
-            };
+  /* hover 효과 (데스크탑 전용) */
+  @media (hover: hover) {
+    button:hover,
+    input:hover {
+      border-color: #666;
+    }
+  }
 
-            function drawText() {
-                const text = document.getElementById("textInput").value;
-                const bgcolor = document.getElementById("bgselect").value;
-                const c1 = document.getElementById("color1").value;
-                const c2 = document.getElementById("color2").value;
-                const ratio = document.getElementById("splitRatio").value / 100;
-                const useShadow = document.getElementById("useShadow").checked;
+  /* 📱 모바일 최적화 */
+  @media (max-width: 768px) {
 
-                // 배경 그리기
-                ctx.fillStyle = bgcolor;
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
+      canvas {
+        width: 100%;
+        max-width: 1280px;
+        height: auto;
+        border-radius: 14px;
+        margin-bottom: 28px;
+        border: 1px solid #222;
+      }
 
-                // 텍스트 기본 스타일 설정
-                ctx.font = '900 italic 160px "Inter"';
-                ctx.textAlign = "center";
-                ctx.textBaseline = "middle";
+  </style>
+</head>
 
-                if (useShadow) {
-                    ctx.shadowColor = "rgba(0, 0, 0, 0.5)"; // 그림자 색상
-                    ctx.shadowBlur = 20; // 퍼짐 정도
-                    ctx.shadowOffsetX = 10; // 가로 거리
-                    ctx.shadowOffsetY = 10; // 세로 거리
-                } else {
-                    // 체크 해제 시 그림자 초기화
-                    ctx.shadowColor = "transparent";
-                    ctx.shadowBlur = 0;
-                    ctx.shadowOffsetX = 0;
-                    ctx.shadowOffsetY = 0;
-                }
+<body>
+  <h1>교울 썸네일 생성기</h1>
+  <canvas id="textCanvas" width="1280" height="720"></canvas>
+  <br>
+  <div class="date">
+        <input type="text" id="textInput" placeholder="YYYY.MM.DD." />
+        <button onclick="copyImage()">복사</button>
+        <button onclick="downloadImage()">다운로드</button>
+  </div>
+  <div class="color-picker">
+    <div>
+        <input type="color" id="select" value="#FF0000">
+        <input type="color" id="bgselect" value="#000000">
+    </div>
+    <div>
+        <p>그림자 효과</p>
+      <input type="checkbox" id="useShadow">
+      <input type="range" id="shSize" min="0" max="100" value="20">
+      <input type="color" id="shselect" value="#000000">
+    </div>
+    <div>
+        <p>듀얼 컬러</p>
+        <input type="checkbox" id="dualColor">
+        <input type="range" id="splitRatio" min="0" max="100" value="47">
+        <input type="color" id="select2" value="#FFFFFF">
+    </div>
+    </div>
 
-                // 텍스트 가로 너비 계산
-                const totalWidth = ctx.measureText(text).width;
-                const centerX = canvas.width / 2;
-                const centerY = canvas.height / 2;
+  <script>
+    const canvas = document.getElementById('textCanvas');
+    const ctx = canvas.getContext('2d');
+      window.onload = async () => {
+        // 폰트도 모두 로딩된 시점
+        drawText(); // 첫 로딩 시 자동으로 그리기 등 실행
+        // 내일 날짜를 YYYY.MM.DD. 형식으로 입력
+        const today = new Date();
+        today.setDate(today.getDate() + 1);
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const dd = String(today.getDate()).padStart(2, '0');
+        document.getElementById('textInput').value = `${yyyy}.${mm}.${dd}.`;
 
-                // 실제 텍스트가 시작되는 왼쪽 좌표 계산
-                const textStartX = centerX - totalWidth / 2;
-                // 슬라이더에 따른 색상 경계 X 좌표
-                const splitX = textStartX + totalWidth * ratio;
+        // 폰트 로딩 후 그리기
+        await document.fonts.ready;
+        drawText();
 
-                // --- [첫 번째 영역: 색상 1 그리기] ---
-                ctx.save(); // 현재 캔버스 상태 저장
-                ctx.beginPath();
-                ctx.rect(0, 0, splitX, canvas.height); // 왼쪽 절반만 보이도록 사각형 영역 지정
-                ctx.clip(); // 지정한 영역 밖으로는 그림이 안 그려지게 제한
-                ctx.fillStyle = c1;
-                ctx.fillText(text, centerX, centerY);
-                ctx.restore(); // 저장했던 상태로 복구 (클리핑 해제)
+        // 모든 입력창에 실시간 반영 이벤트 연결
+        const inputs = [
+          "textInput",
+          "bgselect",
+          "select",
+          "select2",
+          "useShadow",
+          "shselect",
+          "dualColor",
+          "splitRatio",
+          "shSize"
+        ];
+        inputs.forEach((id) => {
+          document
+            .getElementById(id)
+            .addEventListener("input", drawText);
+        });
+      };
 
-                // --- [두 번째 영역: 색상 2 그리기] ---
-                ctx.save();
-                ctx.beginPath();
-                ctx.rect(splitX, 0, canvas.width - splitX, canvas.height); // 오른쪽 절반만 지정
-                ctx.clip();
-                ctx.fillStyle = c2;
-                ctx.fillText(text, centerX, centerY);
-                ctx.restore();
-            }
+    function drawText() {
+      const text = document.getElementById('textInput').value;
+      const color = document.getElementById('select').value;
+      const bgcolor = document.getElementById('bgselect').value;
+      const useShadow = document.getElementById('useShadow').checked;
+      const shcolor = document.getElementById('shselect').value;
+      const shsize = document.getElementById('shSize').value;
+      const dualColor = document.getElementById('dualColor').checked;
+      const c1 = document.getElementById("select").value;
+      const c2 = document.getElementById("select2").value;
+      const ratio = document.getElementById("splitRatio").value / 100;
 
-            function downloadImage() {
-                const dateText = document
-                    .getElementById("textInput")
-                    .value.trim();
-                const cleanDate =
-                    dateText.replace(/\./g, "").replace(/\s/g, "").substr(4) ||
-                    "thumbnail";
-                const link = document.createElement("a");
-                link.download = `${cleanDate}.png`;
-                link.href = canvas.toDataURL("image/png");
-                link.click();
-            }
-        </script>
-    </body>
+
+      // 배경을 검은색으로 채우기
+      ctx.fillStyle = bgcolor;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // 텍스트 스타일 설정
+      ctx.fillStyle = color;
+      ctx.font = '900 italic 160px "Inter"';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      // 그림자 효과
+      if (useShadow) {
+          ctx.shadowColor = shcolor; // 그림자 색상
+          ctx.shadowBlur = shsize; // 퍼짐 정도
+          ctx.shadowOffsetX = 10; // 가로 거리
+          ctx.shadowOffsetY = 10; // 세로 거리
+      } else {
+          // 체크 해제 시 그림자 초기화
+          ctx.shadowColor = "transparent";
+          ctx.shadowBlur = 0;
+          ctx.shadowOffsetX = 0;
+          ctx.shadowOffsetY = 0;
+      }
+
+      if (dualColor) {
+        const totalWidth = ctx.measureText(text).width;
+        const centerX = canvas.width / 2;
+        const centerY = canvas.height / 2;
+
+        // 실제 텍스트가 시작되는 왼쪽 좌표 계산
+        const textStartX = centerX - totalWidth / 2;
+        // 슬라이더에 따른 색상 경계 X 좌표
+        const splitX = textStartX + totalWidth * ratio;
+
+          // --- [첫 번째 영역: 색상 1 그리기] ---
+          ctx.save(); // 현재 캔버스 상태 저장
+          ctx.beginPath();
+          ctx.rect(0, 0, splitX, canvas.height); // 왼쪽 절반만 보이도록 사각형 영역 지정
+          ctx.clip(); // 지정한 영역 밖으로는 그림이 안 그려지게 제한
+          ctx.fillStyle = c1;
+          ctx.fillText(text, centerX, centerY);
+          ctx.restore(); // 저장했던 상태로 복구 (클리핑 해제)
+
+          // --- [두 번째 영역: 색상 2 그리기] ---
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(splitX, 0, canvas.width - splitX, canvas.height); // 오른쪽 절반만 지정
+          ctx.clip();
+          ctx.fillStyle = c2;
+          ctx.fillText(text, centerX, centerY);
+          ctx.restore();
+       }    else {
+          // 텍스트 그리기 (가운데)
+          ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+       }
+    }
+
+    function downloadImage() {
+      const canvas = document.getElementById('textCanvas');
+      const link = document.createElement('a');
+      const dateText = document.getElementById('textInput').value.trim();
+      const cleanDate = dateText.replace(/\./g, '').replace(/\s/g, '').substr(4) || 'thumbnail';
+      link.download = `${cleanDate}.png`;
+      link.href = canvas.toDataURL();
+      link.click();
+    }
+
+    function renderToCanvas(targetCtx, width, height) {
+      targetCtx.fillStyle = "#000";
+      targetCtx.fillRect(0, 0, width, height);
+
+      targetCtx.font = '900 italic 160px "Inter"';
+      targetCtx.textAlign = "center";
+      targetCtx.textBaseline = "middle";
+      targetCtx.fillStyle = "#ff0000";
+
+      targetCtx.fillText(
+        document.getElementById("textInput").value,
+        width / 2,
+        height / 2
+      );
+    }
+
+    async function copyImage() {
+      const canvas = document.getElementById('textCanvas');
+
+      try {
+        // 1. 캔버스의 데이터를 Blob(이미지 파일 형태)으로 변환합니다.
+        // canvas 자체가 1280x720 사이즈이므로 toBlob 결과물도 해당 해상도를 유지합니다.
+        canvas.toBlob(async (blob) => {
+          if (!blob) {
+            alert("이미지 생성에 실패했습니다.");
+            return;
+          }
+
+          // 2. ClipboardItem 객체를 생성하여 클립보드에 씁니다.
+          const item = new ClipboardItem({ "image/png": blob });
+          await navigator.clipboard.write([item]);
+
+          alert("클립보드에 복사 되었습니다!");
+        }, 'image/png');
+
+      } catch (err) {
+        console.error("복사 실패:", err);
+        alert("클립보드 저장에 실패했습니다. 다운로드 버튼을 눌러주세요.");
+      }
+    }
+
+    renderToCanvas(ctx, 1280, 720);
+
+  </script>
+</body>
 </html>
